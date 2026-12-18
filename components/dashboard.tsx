@@ -719,6 +719,7 @@ export default function Dashboard() {
           </div>
         </header>
         <main id="main" className="content" tabIndex={-1}>
+          <OperationsStatus key={user} />
           <div className="page-heading">
             <div>
               <h1>
@@ -990,7 +991,6 @@ export default function Dashboard() {
                     </div>
                     {view === "overview" && (
                       <>
-                        <OperationsStatus />
                         <BusinessPulse report={report} />
                         <BusinessContextView report={report} />
                         <ExecutiveSummary report={report} />
@@ -1341,9 +1341,7 @@ export default function Dashboard() {
         <div className="dialog-content methodology">
           <h3>Choose an existing published period</h3>
           <p>
-            Filters select approved snapshots; they do not recalculate from raw
-            records. Use System operations to queue a new period,
-            then reconcile and publish it.
+            Filters select approved snapshots. Operators can expand System operations and AI budget and use Queue report to request a new period. The queue invokes n8n; review and publication are required before the result appears here.
           </p>
           <h3>Dates and comparisons</h3>
           <p>
@@ -1395,7 +1393,7 @@ export default function Dashboard() {
           )}
           <h3>Access and privacy</h3>
           <p>
-            This is a read-only dashboard. An approved reader can access this
+            Approved readers can view this
             company’s published aggregate reports. Sessions are kept in this
             tab’s session storage. Close the tab or sign out on shared devices.
             Exports are local downloads and remain your responsibility.
