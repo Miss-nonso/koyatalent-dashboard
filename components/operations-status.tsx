@@ -81,7 +81,7 @@ export function OperationsStatus() {
         : "The request could not be confirmed. Check the operations queue, then retry the same range; its request ID is preserved in this tab to avoid a duplicate.");
     } finally { submitting.current = false; setBusy(false); }
   }
-  return <details className="panel" style={{ margin: "16px 0", padding: 16 }}>
+  return <details className="panel operations-panel">
     <summary>System operations and AI budget</summary>
     <p>Request source processing below; Refresh only reloads published results.</p>
     <button className="btn" type="button" onClick={() => void load()}>Check status</button>
@@ -91,9 +91,16 @@ export function OperationsStatus() {
       <p>AI usage this month: ${Number(data.ai.reserved_or_charged_usd).toFixed(4)} reserved or charged · {data.ai.requests} requests · monthly limit {data.ai.monthly_limit_usd === null ? "not configured" : `$${data.ai.monthly_limit_usd.toFixed(2)}`}. Unknown billing retains its reservation.</p>
       <table><caption>Durable processing queues</caption><thead><tr><th>Queue</th><th>Status</th><th>Jobs</th></tr></thead>
         <tbody>{data.jobs.map((job) => <tr key={`${job.kind}:${job.status}`}><td>{job.kind}</td><td>{job.status}</td><td>{job.count}</td></tr>)}</tbody></table>
-      {data.cloud_runtime && <p>Cloud queue wake: {data.cloud_runtime.wake_enabled ? 'enabled' : 'not enabled'}. Email: {data.cloud_runtime.email_enabled ? 'enabled' : 'not enabled'}. Last wake HTTP: {data.cloud_runtime.last_http_status ?? 'not yet recorded'}.{data.cloud_runtime.last_error && <> Action needed: {data.cloud_runtime.last_error}.</>}</p>}
-      <p>Checked {new Date(data.checked_at).toLocaleString()}</p>
-      {data.roles?.includes("operator") && <fieldset disabled={busy}>
+      {data.cloud_runtime && <>
+        <dl className="operations-health">
+          <div><dt>Cloud queue wake</dt><dd>{data.cloud_runtime.wake_enabled ? 'Enabled' : 'Not enabled'}</dd></div>
+          <div><dt>Email delivery</dt><dd>{data.cloud_runtime.email_enabled ? 'Enabled' : 'Not enabled'}</dd></div>
+          <div><dt>Last wake HTTP</dt><dd>{data.cloud_runtime.last_http_status ?? 'Not yet recorded'}</dd></div>
+        </dl>
+        {data.cloud_runtime.last_error && <p role="alert">Action needed: {data.cloud_runtime.last_error}</p>}
+      </>}
+      <p className="operations-checked">Last checked {new Date(data.checked_at).toLocaleString()}</p>
+      {data.roles?.includes("operator") && <fieldset className="operations-request" disabled={busy}>
         <legend>Request a source refresh</legend>
         <label>Reporting period <select aria-label="Reporting period" value={period} onChange={event => setPeriod(event.target.value)}>
           <option value="last_30_days">Last 30 days</option><option value="last_90_days">Last 90 days</option><option value="year_to_date">Year to date</option><option value="custom">Custom range</option>
@@ -104,7 +111,7 @@ export function OperationsStatus() {
       {!data.roles?.includes("operator") && <p>Report requests require the operator role. Approvers can review and publish reports; queueing requires a separate operator role.</p>}
       {data.cloud_runtime?.wake_enabled === false && <p role="alert">Automatic processing is not enabled. An administrator must enable Cloud queue wake, or process pending jobs through workflow 02. Queuing alone does not run workflow 01.</p>}
       {data.actions?.length > 0 && <ul>{data.actions.map(action => <li key={action.id}>{action.title} · {action.state} · due {action.due_date ?? "not set"}</li>)}</ul>}
-      <p role="status">{message}</p>
+      <p className="operations-message" role="status">{message}</p>
       {queued && <button className="btn" type="button" disabled={busy} onClick={() => { requestIdentity.current = null; setQueued(false); setMessage("Ready for a new request. Queueing again may run another paid analysis."); }}>Start another request</button>}
       {(data.roles?.includes("operator") || data.roles?.includes("approver")) && <OperatorDesk roles={data.roles??[]}/>}
 

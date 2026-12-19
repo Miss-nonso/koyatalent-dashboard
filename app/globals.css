@@ -2285,3 +2285,43 @@ dialog::backdrop {
 .brief-heading > span:last-child {
   color: #50694b;
 }
+
+/* Operational controls share the dashboard's spacing and form treatment. */
+.operations-panel { margin: 16px 0; padding: 24px; max-height: min(80vh, 60rem); overflow-y: auto; overscroll-behavior-y: contain; }
+.operations-panel > summary { position: sticky; top: 0; z-index: 1; padding: 8px 0; background: white; font-size: 16px; font-weight: 650; cursor: pointer; }
+.operations-panel p { margin: 12px 0; color: var(--muted); }
+.operations-health { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.operations-health > div { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--canvas); }
+.operations-health dt { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.operations-health dd { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.operations-checked { font-size: 12px; }
+.operations-panel fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 24px 0; display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.operations-panel legend { padding: 0 8px; font-size: 14px; font-weight: 650; }
+.operations-panel label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 600; min-width: 0; }
+.operations-panel input:not([type="checkbox"]), .operations-panel select, .operations-panel textarea { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #cbd5c9; border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.operations-panel textarea { min-height: 88px; resize: vertical; }
+.operations-panel label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; }
+.operations-request label { flex: 1 1 180px; }
+.operations-request > button { flex-shrink: 0; }
+.operations-panel .operations-message:not(:empty), .operations-panel [role="alert"] { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); overflow-wrap: anywhere; }
+.operations-message:empty { display: none; }
+.operations-desk { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); min-width: 0; }
+.operations-desk h3 { font-size: 18px; margin: 0 0 16px; }
+.operations-desk h4 { font-weight: 650; margin: 24px 0 10px; }
+.operations-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.operations-tabs .btn[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: white; }
+.operations-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 20px; }
+.operations-toolbar label { flex: 1 1 260px; }
+.operations-panel table { width: 100%; margin: 16px 0; border-collapse: collapse; }
+.operations-panel caption { text-align: left; font-weight: 600; padding: 0 0 10px; }
+.operations-panel th, .operations-panel td { padding: 12px; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.operations-panel th { font-size: 12px; color: var(--muted); background: var(--canvas); }
+.operations-desk > .btn { margin: 4px 8px 4px 0; }
+@media (max-width: 640px) {
+  .operations-panel { padding: 16px; }
+  .operations-health { grid-template-columns: 1fr; }
+  .operations-panel fieldset { padding: 16px; }
+  .operations-request label, .operations-toolbar label { flex-basis: 100%; }
+  .operations-request > button { width: 100%; }
+  .operations-panel th, .operations-panel td { padding: 8px; }
+}

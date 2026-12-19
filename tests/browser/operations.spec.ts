@@ -1,13 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mockDatabase, signIn } from "./helpers";
 
-async function operations(page: Page, roles = ["operator"], missing = false) {
+async function operations(page: Page, roles = ["operator"], missing = false, jobCount = 0) {
   const database = await mockDatabase(page);
   const requests: Record<string, unknown>[] = [];
   const control = { failNext: false };
   await page.route("**/rest/v1/rpc/koya_operations_status", route => route.fulfill(missing
     ? { status: 404, json: { code: "PGRST202", message: "missing" } }
-    : { json: { roles, jobs: [], ai: { reserved_or_charged_usd: 0, requests: 0,
+    : { json: { roles, jobs: Array.from({ length: jobCount }, (_, index) => ({
+      kind: `queue-${index}`, status: "pending", count: index,
+    })), ai: { reserved_or_charged_usd: 0, requests: 0,
       daily_reserved_or_charged_usd: 0, daily_limit_usd: null, monthly_limit_usd: null, policy_enabled: false },
       actions: [], cloud_runtime: { wake_enabled: false, last_wake_attempt: null,
         last_http_status: null, last_error: null, next_attempt: null, email_enabled: false }, checked_at: new Date().toISOString() } }));
@@ -21,6 +23,27 @@ async function operations(page: Page, roles = ["operator"], missing = false) {
   await page.getByText("System operations and AI budget", { exact: true }).click();
   return { requests, control, database };
 }
+
+test("expanded system operations scrolls internally when queue data is long", async ({ page }) => {
+  await operations(page, ["operator"], false, 40);
+  const panel = page.locator("details.operations-panel");
+  const summary = panel.locator("summary");
+  const dimensions = await panel.evaluate(element => ({
+    clientHeight: element.clientHeight,
+    scrollHeight: element.scrollHeight,
+    overflowY: getComputedStyle(element).overflowY,
+  }));
+  expect(dimensions.overflowY).toBe("auto");
+  expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
+
+  await panel.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  const headingBounds = await summary.boundingBox();
+  const panelBounds = await panel.boundingBox();
+  expect(headingBounds).not.toBeNull();
+  expect(panelBounds).not.toBeNull();
+  expect(headingBounds!.y).toBeGreaterThanOrEqual(panelBounds!.y);
+  expect(headingBounds!.y).toBeLessThan(panelBounds!.y + panelBounds!.height);
+});
 
 test("operator queues exact custom range and sees processing prerequisites", async ({page}) => {
   const { requests } = await operations(page);

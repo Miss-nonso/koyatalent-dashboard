@@ -9,7 +9,7 @@ test("operator can create verified-input records with revision checks",async({pa
  await page.route("**/rpc/koya_save_business_input",route=>{const body=route.request().postDataJSON();writes.push(body);return route.fulfill({json:{id:body.p_id,revision:1,...body.p_payload}});});
  await signIn(page);
  await page.getByText("System operations and AI budget",{exact:true}).click();
- await page.getByRole("button",{name:"business inputs",exact:true}).click();
+ await page.getByRole("button",{name:"Business inputs",exact:true}).click();
  await page.getByLabel("Department name",{exact:true}).fill("Engineering");
  await page.getByLabel("Active from",{exact:true}).fill("2025-01-01");
  await page.getByRole("button",{name:"Save record",exact:true}).click();
