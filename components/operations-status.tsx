@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OperatorDesk } from "./operator-desk";
-import { reportingReference, type ReportingMode } from "@/lib/periods";
+import { reportingReference } from "@/lib/periods";
 import { reportConfiguration } from "@/lib/report-request";
 import { z } from "zod";
 import { getSupabase } from "@/lib/supabase";
@@ -21,7 +21,6 @@ export function OperationsStatus() {
   const [data, setData] = useState<Status | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState<ReportingMode>("assessment");
   const requestIdentity = useRef<{ key: string; id: string } | null>(null);
   const submitting = useRef(false);
   const statusSequence = useRef(0);
@@ -61,7 +60,7 @@ export function OperationsStatus() {
     submitting.current = true;
     setBusy(true); setMessage("");
     try {
-      const configuration = reportConfiguration(period, start, end, mode);
+      const configuration = reportConfiguration(period, start, end);
       const key = JSON.stringify(configuration);
       // Keep the same identity after a lost response, so Retry cannot duplicate the write.
       if (requestIdentity.current?.key !== key)
@@ -96,11 +95,10 @@ export function OperationsStatus() {
       <p>Checked {new Date(data.checked_at).toLocaleString()}</p>
       {data.roles?.includes("operator") && <fieldset disabled={busy}>
         <legend>Request a source refresh</legend>
-        <label>Mode <select aria-label="Mode" value={mode} onChange={event => {setMode(event.target.value as ReportingMode);setStart("");setEnd("");}}><option value="assessment">Assessment</option><option value="production">Production — verified real sources required</option></select></label>
         <label>Reporting period <select aria-label="Reporting period" value={period} onChange={event => setPeriod(event.target.value)}>
           <option value="last_30_days">Last 30 days</option><option value="last_90_days">Last 90 days</option><option value="year_to_date">Year to date</option><option value="custom">Custom range</option>
         </select></label>
-        {period === "custom" && <><label>Start date <input type="date" min={mode === "assessment" ? "2025-01-01" : undefined} value={start} max={reportingReference(mode)} onChange={event => setStart(event.target.value)} /></label><label>End date <input type="date" min={start} max={reportingReference(mode)} value={end} onChange={event => setEnd(event.target.value)} /></label></>}
+        {period === "custom" && <><label>Start date <input type="date" value={start} max={reportingReference()} onChange={event => setStart(event.target.value)} /></label><label>End date <input type="date" min={start} max={reportingReference()} value={end} onChange={event => setEnd(event.target.value)} /></label></>}
         <button className="btn primary" type="button" disabled={period === "custom" && (!start || !end || start > end)} onClick={() => void requestReport()}>Queue report</button>
       </fieldset>}
       {!data.roles?.includes("operator") && <p>Report requests require the operator role. Approvers can review and publish reports; queueing requires a separate operator role.</p>}

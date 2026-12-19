@@ -31,7 +31,7 @@ test("operator queues exact custom range and sees processing prerequisites", asy
   await page.getByLabel("End date", {exact:true}).fill("2026-06-30");
   await page.getByRole("button", {name:"Queue report",exact:true}).click();
   await expect(page.getByText(/Report request queued. Job ID:/)).toBeVisible();
-  expect(requests[0].p_configuration).toEqual({reporting_period:"custom",reporting_mode:"assessment",custom_start_date:"2026-04-01",custom_end_date:"2026-06-30"});
+  expect(requests[0].p_configuration).toEqual({reporting_period:"custom",reporting_mode:"production",custom_start_date:"2026-04-01",custom_end_date:"2026-06-30"});
 });
 test("viewer cannot queue reports", async ({page}) => {
   const { requests } = await operations(page, ["viewer"]);
@@ -86,7 +86,7 @@ test("approver cannot queue without the operator role", async ({page}) => {
 
 test("production requests retain their reporting mode", async ({page}) => {
   const { requests } = await operations(page);
-  await page.getByLabel("Mode", {exact: true}).selectOption("production");
+  await expect(page.getByLabel("Mode", {exact: true})).toHaveCount(0);
   await page.getByRole("button", {name: "Queue report", exact: true}).click();
   await expect(page.getByText(/Report request queued. Job ID:/)).toBeVisible();
   expect(requests[0].p_configuration).toEqual({reporting_period: "last_30_days", reporting_mode: "production"});

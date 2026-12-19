@@ -1,3 +1,4 @@
+test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(new Date("2026-07-01T12:00:00Z")); });
 import { test, expect } from "@playwright/test";
 import { fixtureReport } from "../fixtures/published-report";
 import { mockDatabase, signIn, choosePeriod } from "./helpers";
@@ -101,7 +102,7 @@ test("Preset dropdown matches dates even when report was saved as custom", async
   const preset = {
     ...structuredClone(fixtureReport),
     run_id: "33333333-3333-4333-8333-333333333333",
-    period_start: "2026-05-31",
+    period_start: "2026-06-01",
     period_end: "2026-06-30",
     period_kind: "custom",
   };
@@ -110,16 +111,16 @@ test("Preset dropdown matches dates even when report was saved as custom", async
   await choosePeriod(page, "last_30_days");
   await expect(
     page.getByRole("combobox", { name: "Published snapshot" }),
-  ).toHaveText("31 May 2026 – 30 Jun 2026");
+  ).toHaveText("1 Jun 2026 – 30 Jun 2026");
   expect(control.catalogCalls.at(-1)).toMatchObject({
     p_period: null,
-    p_start: "2026-05-31",
+    p_start: "2026-06-01",
     p_end: "2026-06-30",
   });
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(
     page.getByRole("combobox", { name: "Published snapshot" }),
-  ).toHaveText("31 May 2026 – 30 Jun 2026");
+  ).toHaveText("1 Jun 2026 – 30 Jun 2026");
   await choosePeriod(page, "year_to_date");
   await expect(
     page.getByRole("heading", {
@@ -136,7 +137,7 @@ test("All required period controls issue correct database queries", async ({
   const control = await mockDatabase(page);
   await signIn(page);
   for (const [value, start] of [
-    ["last_90_days", "2026-04-01"],
+    ["last_90_days", "2026-04-02"],
     ["year_to_date", "2026-01-01"],
   ]) {
     await choosePeriod(page, value);
@@ -259,13 +260,9 @@ test("Designed period menu supports keyboard selection and Escape dismissal", as
     page.getByRole("option", { name: "Last 30 days", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("heading", {
-      name: "This reporting period has not been published",
-    }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export", exact: true })).toBeEnabled();
   expect(control.catalogCalls.at(-1)).toMatchObject({
-    p_start: "2026-05-31",
+    p_start: "2026-06-01",
     p_end: "2026-06-30",
   });
   await trigger.click();

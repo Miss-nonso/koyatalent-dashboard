@@ -40,12 +40,12 @@ Use **Reporting period** to narrow the list, then open a report under **Availabl
 
 | Period        | Dates covered                                                                                  |
 | ------------- | ---------------------------------------------------------------------------------------------- |
-| Last 30 days  | 31 May to 30 June 2026                                                                         |
-| Last 90 days  | 1 April to 30 June 2026                                                                        |
-| Year to date  | 1 January to 30 June 2026                                                                      |
-| Custom ranges | Enter your dates between 1 January 2025 and 30 June 2026, then click **Find published range**. |
+| Last 30 days | 30 calendar days ending yesterday (UTC) |
+| Last 90 days | 90 calendar days ending yesterday (UTC) |
+| Year to date | 1 January through yesterday (UTC) |
+| Custom ranges | Your exact dates, ending on or before yesterday (UTC) |
 
-The presets are fixed to 30 June 2026. The start and end dates must match a published report exactly. For example, a report covering 1–30 June can be opened from **All published periods** or by entering those exact dates under **Custom ranges**.
+All reports use production data. The start and end dates must match a published report exactly.
 
 ## Start with Overview
 
@@ -77,12 +77,12 @@ The dashboard covers the 26 required Week 2 metrics and breakdowns, plus opening
 
 ## Requesting reports and checking operations
 
-Expand **System operations and AI budget** above the report filters. It remains available when no published report exists. Operators can select assessment or production mode and request Last 30 days, Last 90 days, Year to date, or a custom range. Assessment custom dates must fall between 1 January 2025 and 30 June 2026; production ranges must end on or before yesterday in UTC. Approvers can review and publish, but need the operator role to queue requests.
+Expand **System operations and AI budget** above the report filters. It remains available when no published report exists. Operators can request Last 30 days, Last 90 days, Year to date, or a custom range. Custom ranges must end on or before yesterday in UTC. Approvers can review and publish, but need the operator role to queue requests.
 
 **Queue report** requests source processing. **Refresh** reloads published data. Keep the returned job ID: processing, evidence review, and publication must finish before the report appears. Automatic publication checks run every 30 seconds while visible and online, with backoff after failures, preserving the selected reporting period.
 
-After an unconfirmed write, retry the unchanged mode and range to reuse its request ID. The ID is retained only in this mounted tab session; after reloading, inspect the queue before resubmitting. **Start another request** explicitly resets the ID after a confirmed request and may incur additional AI cost.
+After an unconfirmed write, retry the unchanged range to reuse its request ID. The ID is retained only in this mounted tab session; after reloading, inspect the queue before resubmitting. **Start another request** explicitly resets the ID after a confirmed request and may incur additional AI cost.
 
 When Cloud queue wake is disabled, an administrator must enable it or process pending jobs through workflow 02. Queueing alone does not execute workflow 01. AI pricing and limits must also be configured. Missing RPCs and missing memberships display setup guidance. The read-only check in `tests/operations-database-contract.sql` lists required function names; it does not verify signatures, grants, or workflow execution. Use the existing ordered migrations for database setup.
 
-The operations update was merged from `Koya_Dashboard_Operations_Updatexxx.zip`, preserving this project's production/assessment modes, business context, historical comparisons, and automatic-refresh safeguards. Browser tests use mocked Supabase responses; live queue execution and publication require separate operational verification.
+The operations update was merged from `Koya_Dashboard_Operations_Updatexxx.zip`, preserving this project's business context, historical comparisons, and automatic-refresh safeguards. Browser tests use mocked Supabase responses; live queue execution and publication require separate operational verification.

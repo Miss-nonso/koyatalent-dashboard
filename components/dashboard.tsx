@@ -37,7 +37,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { periodQuery, requestedRangeLabel, reportingReference, type ReportingMode } from "@/lib/periods";
+import { periodQuery, requestedRangeLabel, reportingReference } from "@/lib/periods";
 import { BusinessContextView } from "./business-context-view";
 import { OperationsStatus } from "./operations-status";
 import { ReportSelect } from "./report-select";
@@ -106,8 +106,7 @@ export default function Dashboard() {
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [selected, setSelected] = useState("");
   const [report, setReport] = useState<PublishedReport | null>(null);
-  const [reportMode, setReportMode] = useState<ReportingMode>('assessment');
-  const modeReference = reportingReference(reportMode);
+  const modeReference = reportingReference();
   const [period, setPeriod] = useState("all");
   const [range, setRange] = useState({ start: "", end: "" });
   const [appliedRange, setAppliedRange] = useState({ start: "", end: "" });
@@ -199,10 +198,10 @@ export default function Dashboard() {
       }
       try {
         const { data, error } = await getSupabase()
-          .rpc("koya_report_catalog_mode", { p_mode: reportMode,
+          .rpc("koya_report_catalog_mode", { p_mode: "production",
             p_limit: 20,
             p_offset: append ? catalog.length : 0,
-            ...periodQuery(period, appliedRange, reportMode),
+            ...periodQuery(period, appliedRange),
           })
           .abortSignal(AbortSignal.timeout(30000));
         if (error) throw error;
@@ -238,7 +237,7 @@ export default function Dashboard() {
       }
       // Catalog length is used only for a user-initiated next page, not initial query identity.
     },
-    [reportMode, period, appliedRange.start, appliedRange.end, catalog.length, notify],
+    [period, appliedRange.start, appliedRange.end, catalog.length, notify],
   );
   useEffect(() => {
     if (user) void loadCatalog();
@@ -246,7 +245,7 @@ export default function Dashboard() {
       catalogRequest.current++;
     }; /* Query changes reset the catalog; page length does not trigger a fetch. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, reportMode, period, appliedRange.start, appliedRange.end, refreshCount]);
+  }, [user, period, appliedRange.start, appliedRange.end, refreshCount]);
   useEffect(() => {
     if (!selected || !user) {
       setReportBusy(false);
@@ -298,7 +297,7 @@ export default function Dashboard() {
       try {
         const limit = Math.min(50, Math.max(20, catalog.length));
         const { data, error: rpcError } = await getSupabase()
-          .rpc("koya_report_catalog_mode", { p_mode: reportMode, p_limit: limit, p_offset: 0, ...periodQuery(period, appliedRange, reportMode) })
+          .rpc("koya_report_catalog_mode", { p_mode: "production", p_limit: limit, p_offset: 0, ...periodQuery(period, appliedRange) })
           .abortSignal(AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]));
         if (rpcError) throw rpcError;
         const next = catalogSchema.parse(data);
@@ -307,7 +306,7 @@ export default function Dashboard() {
         let replacement = next.find((item) => item.period_start === current?.period_start && item.period_end === current?.period_end);
         if (current && !replacement) {
           const { data: periodData, error: periodError } = await getSupabase()
-            .rpc("koya_report_catalog_mode", { p_mode: reportMode, p_limit: 1, p_offset: 0, p_start: current.period_start, p_end: current.period_end })
+            .rpc("koya_report_catalog_mode", { p_mode: "production", p_limit: 1, p_offset: 0, p_start: current.period_start, p_end: current.period_end })
             .abortSignal(AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]));
           if (periodError) throw periodError;
           replacement = catalogSchema.parse(periodData)[0];
@@ -356,7 +355,7 @@ export default function Dashboard() {
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [user, selected, catalog, reportMode, period, appliedRange]);
+  }, [user, selected, catalog, period, appliedRange]);
   async function signIn(e: FormEvent) {
     e.preventDefault();
     setSigning(true);
@@ -799,9 +798,6 @@ export default function Dashboard() {
             <div className="period-status">
               <span className="live-dot" />
               <span>
-                <label>Reporting mode <select value={reportMode} onChange={event => {
-                  setReportMode(event.target.value as ReportingMode); setPeriod('all'); setAppliedRange({start:'',end:''}); setRange({start:'',end:''});
-                }}><option value="assessment">Assessment</option><option value="production">Production</option></select></label>
                 Reporting reference <strong>{dateLabel(modeReference)}</strong>
               </span>
             </div>
@@ -823,7 +819,6 @@ export default function Dashboard() {
                 <input
                   type="date"
                   required
-                  min="2025-01-01"
                   max={modeReference}
                   value={range.start}
                   onChange={(e) =>
@@ -836,7 +831,7 @@ export default function Dashboard() {
                 <input
                   type="date"
                   required
-                  min={range.start || "2025-01-01"}
+                  min={range.start}
                   max={modeReference}
                   value={range.end}
                   onChange={(e) =>
@@ -905,7 +900,7 @@ export default function Dashboard() {
               }
             >
               No approved report is available for{" "}
-              {requestedRangeLabel(period, appliedRange, reportMode)}. Run that period in
+              {requestedRangeLabel(period, appliedRange)}. Run that period in
               n8n, reconcile the sources and publish it, then refresh this page.
             </Empty>
           )}
@@ -1345,8 +1340,8 @@ export default function Dashboard() {
           </p>
           <h3>Dates and comparisons</h3>
           <p>
-            The assessment anchor is 30 June 2026, not today. Last 30 days is 31
-            May–30 June; last 90 is 1 April–30 June. Dates are inclusive, in
+            Reports use production data through yesterday. Last 30 and 90 days
+            cover exactly that many calendar days. Dates are inclusive, in
             UTC. Comparisons use an equal preceding duration when coverage
             permits. A publication timestamp is not the reporting period.
           </p>

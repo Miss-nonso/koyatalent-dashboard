@@ -106,18 +106,6 @@ import {
   summaryStatements,
 } from "../lib/findings";
 import { statusLabel } from "../lib/report";
-test("Assessment presets query exact fixed dates", () => {
-  for (const [period, start] of [
-    ["last_30_days", "2026-05-31"],
-    ["last_90_days", "2026-04-01"],
-    ["year_to_date", "2026-01-01"],
-  ])
-    assert.deepEqual(periodQuery(period, { start: "", end: "" }), {
-      p_period: null,
-      p_start: start,
-      p_end: "2026-06-30",
-    });
-});
 test("Custom dates do not depend on the original saved mode", () =>
   assert.deepEqual(
     periodQuery("custom", { start: "2026-06-01", end: "2026-06-30" }),
